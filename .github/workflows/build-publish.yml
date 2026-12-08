@@ -50,3 +50,17 @@ jobs:
 
       - name: Push image
         run: docker push "$IMAGE:$VERSION"
+
+      - name: Summary
+        run: |
+          DIGEST=$(docker image inspect "$IMAGE:$VERSION" --format '{{index .RepoDigests 0}}')
+          cat >> "$GITHUB_STEP_SUMMARY" <<MD
+          ### Image published
+
+          | Field | Value |
+          | --- | --- |
+          | Image | \`$IMAGE:$VERSION\` |
+          | Digest | \`${DIGEST#*@}\` |
+          | Platform | linux/arm64 |
+          | Source commit | \`$GITHUB_SHA\` |
+          MD

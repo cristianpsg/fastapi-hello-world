@@ -46,3 +46,27 @@ jobs:
             git pull --rebase
           done
           exit 1
+
+      - name: Summary
+        run: |
+          HOST=$(yq '.ingress.host' "envs/$TARGET_ENV/values.yaml")
+          REPLICAS=$(yq '.replicaCount' "envs/$TARGET_ENV/values.yaml")
+          CHART=$(yq '.chartVersion' "envs/$TARGET_ENV/config.yaml")
+          COMMIT=$(git rev-parse HEAD)
+          REPO_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/fastapi-hello-world-gitops"
+          cat >> "$GITHUB_STEP_SUMMARY" <<MD
+          ### GitOps updated: $TARGET_ENV
+
+          | Field | Value |
+          | --- | --- |
+          | Environment | $TARGET_ENV |
+          | App version | \`$VERSION\` |
+          | Chart | \`generic-service\` \`$CHART\` |
+          | Namespace | \`fastapi-$TARGET_ENV\` |
+          | Host | \`$HOST\` |
+          | Replicas | $REPLICAS |
+          | Argo CD application | \`fastapi-hello-world-$TARGET_ENV\` |
+          | GitOps commit | [\`${COMMIT:0:7}\`]($REPO_URL/commit/$COMMIT) |
+
+          Argo CD applies this change. This pipeline does not check the rollout.
+          MD
