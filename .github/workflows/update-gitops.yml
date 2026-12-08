@@ -30,7 +30,6 @@ jobs:
       - name: Set version and push
         run: |
           yq -i '.image.tag = strenv(VERSION)' "envs/$TARGET_ENV/values.yaml"
-          yq -i '.chartVersion = strenv(VERSION)' "envs/$TARGET_ENV/config.yaml"
 
           if git diff --quiet; then
             echo "$TARGET_ENV already at $VERSION"

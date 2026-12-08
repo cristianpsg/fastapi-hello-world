@@ -6,8 +6,7 @@
       "package-name": "fastapi-hello-world",
       "include-component-in-tag": false,
       "initial-version": "0.1.0",
-      "bump-minor-pre-major": true,
-      "extra-files": ["charts/fastapi-hello-world/Chart.yaml"]
+      "bump-minor-pre-major": true
     }
   }
 }

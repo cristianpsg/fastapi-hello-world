@@ -1,6 +1,6 @@
 # fastapi-hello-world
 
-A minimal FastAPI Hello World API, deployed to k3s (arm64) with GitHub Actions, Helm and Argo CD.
+A minimal FastAPI Hello World API, deployed to k3s (arm64) with GitHub Actions, Argo CD and the [generic-service chart](https://github.com/cristianpsg/helm-charts).
 
 ## Run locally
 
@@ -24,12 +24,12 @@ python -m pytest
 
 | Event | Result | Deployed to |
 | --- | --- | --- |
-| Pull request opened or updated | Test, then publish image and chart `X.Y.Z-pr.N.gSHA` | dev |
+| Pull request opened or updated | Test, then publish image `X.Y.Z-pr.N.gSHA` | dev |
 | Pull request merged | release-please opens or updates the release PR | nothing |
-| Release PR merged | Tag and GitHub release, publish image and chart `X.Y.Z` | prod |
+| Release PR merged | Tag and GitHub release, publish image `X.Y.Z` | prod |
 
 - Image: `ghcr.io/cristianpsg/fastapi-hello-world`
-- Chart: `oci://ghcr.io/cristianpsg/charts/fastapi-hello-world`
+- Chart: `oci://ghcr.io/cristianpsg/charts/generic-service` (versioned separately)
 - Environments: [fastapi-hello-world-gitops](https://github.com/cristianpsg/fastapi-hello-world-gitops)
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) in PR titles (`feat:`, `fix:`) and squash merge.
