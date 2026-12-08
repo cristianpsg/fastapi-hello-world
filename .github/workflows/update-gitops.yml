@@ -1,0 +1,73 @@
+name: Update GitOps repo
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+    secrets:
+      GITOPS_TOKEN:
+        required: true
+
+permissions: {}
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    env:
+      TARGET_ENV: ${{ inputs.environment }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/fastapi-hello-world-gitops
+          token: ${{ secrets.GITOPS_TOKEN }}
+
+      - name: Set version and push
+        run: |
+          yq -i '.image.tag = strenv(VERSION)' "envs/$TARGET_ENV/values.yaml"
+
+          if git diff --quiet; then
+            echo "$TARGET_ENV already at $VERSION"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore($TARGET_ENV): deploy fastapi-hello-world $VERSION"
+
+          # dev and prod touch different files, so a rebase is safe
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+
+      - name: Summary
+        run: |
+          HOST=$(yq '.ingress.host' "envs/$TARGET_ENV/values.yaml")
+          REPLICAS=$(yq '.replicaCount' "envs/$TARGET_ENV/values.yaml")
+          CHART=$(yq '.chartVersion' "envs/$TARGET_ENV/config.yaml")
+          NAMESPACE=$(yq '.namespace' "envs/$TARGET_ENV/config.yaml")
+          COMMIT=$(git rev-parse HEAD)
+          REPO_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY_OWNER/fastapi-hello-world-gitops"
+          cat >> "$GITHUB_STEP_SUMMARY" <<MD
+          ### GitOps updated: $TARGET_ENV
+
+          | Field | Value |
+          | --- | --- |
+          | Environment | $TARGET_ENV |
+          | App version | \`$VERSION\` |
+          | Chart | \`generic-service\` \`$CHART\` |
+          | Namespace | \`$NAMESPACE\` |
+          | Host | \`$HOST\` |
+          | Replicas | $REPLICAS |
+          | Argo CD application | \`fastapi-hello-world-$TARGET_ENV\` |
+          | GitOps commit | [\`${COMMIT:0:7}\`]($REPO_URL/commit/$COMMIT) |
+
+          Argo CD applies this change. This pipeline does not check the rollout.
+          MD
