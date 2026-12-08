@@ -1,0 +1,7 @@
+apiVersion: v2
+name: fastapi-hello-world
+description: FastAPI Hello World API for k3s
+type: application
+# The pipeline overrides both versions at package time.
+version: 0.0.0 # x-release-please-version
+appVersion: "0.0.0" # x-release-please-version
