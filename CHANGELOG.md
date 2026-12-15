@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/cristianpsg/fastapi-hello-world/compare/v0.1.0...v0.2.0) (2026-12-15)
+
+
+### Features
+
+* verify authentik bearer tokens and add /me ([0af610f](https://github.com/cristianpsg/fastapi-hello-world/commit/0af610f38a6cbd6acb7c9af974188db2fde0123e))
+* verify authentik bearer tokens and add /me ([57bd53e](https://github.com/cristianpsg/fastapi-hello-world/commit/57bd53e7683421b7c224c286a0b3e7d76f0fedb4))
+
 ## 0.1.0 (2026-12-08)
 
 
